@@ -10,7 +10,6 @@ import {
   monthTotals,
   nextPayments,
   occurrencesByDay,
-  pastUpcomingSplit,
 } from '@/features/calendar/logic/calendar';
 import { MonthGrid } from '@/features/calendar/components/MonthGrid';
 import { NextPaymentCard } from '@/features/calendar/components/NextPaymentCard';
@@ -42,16 +41,6 @@ export default function CalendarScreen() {
     () => monthTotals(subscriptions, display.year, display.month, settings.defaultCurrency, rates),
     [subscriptions, display, settings.defaultCurrency, rates],
   );
-  const pastUpcoming = isCurrentMonth
-    ? pastUpcomingSplit(
-        subscriptions,
-        display.year,
-        display.month,
-        today,
-        settings.defaultCurrency,
-        rates,
-      )
-    : null;
   const next = useMemo(() => nextPayments(subscriptions, today), [subscriptions, today]);
 
   const categoryById = useMemo(
@@ -93,8 +82,6 @@ export default function CalendarScreen() {
           month={display.month}
           totals={totals}
           mainCurrency={settings.defaultCurrency}
-          isCurrentMonth={isCurrentMonth}
-          pastUpcoming={pastUpcoming}
         />
 
         <NextPaymentCard

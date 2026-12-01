@@ -9,7 +9,7 @@ export default function TabsLayout() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="subscriptions">
-        <NativeTabs.Trigger.Label>Abonnements</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Liste</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="list.bullet.rectangle" md="format_list_bulleted" />
       </NativeTabs.Trigger>
 

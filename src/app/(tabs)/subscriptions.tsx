@@ -85,7 +85,7 @@ export default function SubscriptionsScreen() {
           subscriptions.length === 0 && styles.listEmpty,
         ]}
         ListHeaderComponent={
-          <Text style={[styles.screenTitle, { color: colors.text }]}>Abonnements</Text>
+          <Text style={[styles.screenTitle, { color: colors.text }]}>Liste</Text>
         }
         ListEmptyComponent={
           <Text style={[styles.empty, { color: colors.secondaryText }]}>

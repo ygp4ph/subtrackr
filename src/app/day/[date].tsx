@@ -43,6 +43,7 @@ export default function DaySheet() {
           accessibilityLabel="Fermer"
           hitSlop={12}
           onPress={() => router.back()}
+          style={styles.backButton}
         >
           <Text style={[styles.back, { color: colors.accent }]}>‹</Text>
         </Pressable>
@@ -52,21 +53,22 @@ export default function DaySheet() {
         <View style={styles.headerSpacer} />
       </View>
 
-      {totals.size > 0 ? (
-        <View style={styles.totals}>
-          {[...totals.entries()].map(([currency, minor]) => (
-            <Text key={currency} style={[styles.total, { color: colors.secondaryText }]}>
-              {formatAmount(minor, currency)}
-            </Text>
-          ))}
-        </View>
-      ) : null}
-
       <FlatList
         data={due}
         keyExtractor={(item) => String(item.id)}
         style={styles.list}
         contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          totals.size > 0 ? (
+            <View style={styles.totals}>
+              {[...totals.entries()].map(([currency, minor]) => (
+                <Text key={currency} style={[styles.total, { color: colors.secondaryText }]}>
+                  {formatAmount(minor, currency)}
+                </Text>
+              ))}
+            </View>
+          ) : undefined
+        }
         ListEmptyComponent={
           <Text style={[styles.empty, { color: colors.secondaryText }]}>
             Aucun prélèvement ce jour-là.
@@ -113,13 +115,20 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 0,
+    zIndex: 1,
     paddingTop: spacing.md,
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xs,
+    paddingBottom: spacing.sm,
+  },
+  backButton: {
+    width: 32,
+    height: 32,
+    justifyContent: 'center',
   },
   back: {
-    fontSize: 28,
-    lineHeight: 30,
+    fontSize: 30,
+    lineHeight: 32,
     fontWeight: '400',
   },
   title: {
@@ -129,31 +138,31 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   headerSpacer: {
-    width: 28,
+    width: 32,
+  },
+  list: {
+    flex: 1,
+  },
+  listContent: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.xl,
+    gap: spacing.sm,
   },
   totals: {
     flexDirection: 'row',
     justifyContent: 'center',
     flexWrap: 'wrap',
     gap: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xs,
+    paddingBottom: spacing.sm,
   },
   total: {
     fontSize: 15,
     fontVariant: ['tabular-nums'],
   },
-  list: {
-    flex: 1,
-  },
-  listContent: {
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
   empty: {
     textAlign: 'center',
     fontSize: 15,
-    paddingVertical: spacing.lg,
+    marginTop: spacing.xl * 2,
   },
   row: {
     flexDirection: 'row',

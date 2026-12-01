@@ -5,25 +5,16 @@ import { radius, spacing, useTheme } from '@/constants/theme';
 import { formatMonthLabel } from '@/lib/dates';
 import { formatAmount } from '@/lib/money';
 import type { CurrencyCode } from '@/types';
-import type { MonthTotals, PastUpcoming } from '../logic/calendar';
+import type { MonthTotals } from '../logic/calendar';
 
 interface TotalHeroProps {
   year: number;
   month: number;
   totals: MonthTotals;
   mainCurrency: CurrencyCode;
-  isCurrentMonth: boolean;
-  pastUpcoming: PastUpcoming | null;
 }
 
-export function TotalHero({
-  year,
-  month,
-  totals,
-  mainCurrency,
-  isCurrentMonth,
-  pastUpcoming,
-}: TotalHeroProps) {
+export function TotalHero({ year, month, totals, mainCurrency }: TotalHeroProps) {
   const { colors } = useTheme();
   const [breakdownOpen, setBreakdownOpen] = useState(false);
 
@@ -32,10 +23,6 @@ export function TotalHero({
         totals.missingCurrencies.length > 1 ? 's' : ''
       }`
     : null;
-
-  const total = pastUpcoming ? pastUpcoming.past + pastUpcoming.upcoming : 0;
-  const progress =
-    total > 0 && pastUpcoming ? pastUpcoming.past / total : 0;
 
   return (
     <Pressable
@@ -54,25 +41,6 @@ export function TotalHero({
 
       {missingLabel ? (
         <Text style={[styles.missing, { color: colors.secondaryText }]}>{missingLabel}</Text>
-      ) : null}
-
-      {isCurrentMonth && pastUpcoming ? (
-        <View style={styles.splitRow}>
-          <Text style={[styles.splitText, { color: colors.secondaryText }]}>
-            {formatAmount(pastUpcoming.past, mainCurrency)} déjà dus
-          </Text>
-          <View style={[styles.track, { backgroundColor: colors.separator }]}>
-            <View
-              style={[
-                styles.fill,
-                { backgroundColor: colors.accent, width: `${Math.round(progress * 100)}%` },
-              ]}
-            />
-          </View>
-          <Text style={[styles.splitText, { color: colors.secondaryText }]}>
-            {formatAmount(pastUpcoming.upcoming, mainCurrency)} à venir
-          </Text>
-        </View>
       ) : null}
 
       <Modal
@@ -128,25 +96,6 @@ const styles = StyleSheet.create({
   },
   missing: {
     fontSize: 13,
-  },
-  splitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-  },
-  splitText: {
-    fontSize: 12,
-  },
-  track: {
-    flex: 1,
-    height: 4,
-    borderRadius: 2,
-    overflow: 'hidden',
-  },
-  fill: {
-    height: 4,
-    borderRadius: 2,
   },
   sheet: {
     flex: 1,
