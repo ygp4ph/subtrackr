@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useTheme } from '@/constants/theme';
@@ -11,13 +12,15 @@ const SIZE = 220;
 const CENTER = SIZE / 2;
 const OUTER_RADIUS = 100;
 const HOLE_RADIUS = 62;
+const TWO_PI = 2 * Math.PI;
 
-function wedgePath(slice: PieSlice, radius: number): string {
-  const x1 = CENTER + radius * Math.sin(slice.startAngle);
-  const y1 = CENTER - radius * Math.cos(slice.startAngle);
-  const x2 = CENTER + radius * Math.sin(slice.endAngle);
-  const y2 = CENTER - radius * Math.cos(slice.endAngle);
-  const largeArc = slice.endAngle - slice.startAngle > Math.PI ? 1 : 0;
+function wedgePath(slice: PieSlice, visibleEnd: number, radius: number): string {
+  const { startAngle } = slice;
+  const x1 = CENTER + radius * Math.sin(startAngle);
+  const y1 = CENTER - radius * Math.cos(startAngle);
+  const x2 = CENTER + radius * Math.sin(visibleEnd);
+  const y2 = CENTER - radius * Math.cos(visibleEnd);
+  const largeArc = visibleEnd - startAngle > Math.PI ? 1 : 0;
   return `M ${CENTER} ${CENTER} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
 }
 
@@ -31,7 +34,28 @@ interface PieChartProps {
 
 export function PieChart({ slices, total, mainCurrency, selectedKey, onSelect }: PieChartProps) {
   const { colors } = useTheme();
+  const [progress] = useState(() => new Animated.Value(0));
+  const [sweep, setSweep] = useState(0);
 
+  const dataKey = slices.map((slice) => `${slice.key}:${slice.value}`).join('|');
+
+  useEffect(() => {
+    const id = progress.addListener(({ value }) => setSweep(value));
+    return () => progress.removeListener(id);
+  }, [progress]);
+
+  useEffect(() => {
+    progress.stopAnimation();
+    progress.setValue(0);
+    Animated.timing(progress, {
+      toValue: 1,
+      duration: 900,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [dataKey, progress]);
+
+  const sweepEnd = sweep * TWO_PI;
   const selected = slices.find((slice) => slice.key === selectedKey) ?? null;
   const centerValue = selected ? selected.value : total;
   const centerLabel = selected ? selected.label : 'Total';
@@ -56,12 +80,32 @@ export function PieChart({ slices, total, mainCurrency, selectedKey, onSelect }:
             accessibilityLabel,
           };
 
-          if (slice.percentage >= 0.999) {
+          let visibleEnd = Math.min(slice.endAngle, sweepEnd);
+          if (visibleEnd - slice.startAngle <= 0) return null;
+
+          if (slice.percentage >= 0.999 && visibleEnd >= TWO_PI - 0.001) {
             return (
-              <Circle key={slice.key} cx={CENTER} cy={CENTER} r={radius} fill={slice.color} {...common} />
+              <Circle
+                key={slice.key}
+                cx={CENTER}
+                cy={CENTER}
+                r={radius}
+                fill={slice.color}
+                {...common}
+              />
             );
           }
-          return <Path key={slice.key} d={wedgePath(slice, radius)} fill={slice.color} {...common} />;
+          if (slice.percentage >= 0.999) {
+            visibleEnd = Math.min(visibleEnd, TWO_PI - 0.001);
+          }
+          return (
+            <Path
+              key={slice.key}
+              d={wedgePath(slice, visibleEnd, radius)}
+              fill={slice.color}
+              {...common}
+            />
+          );
         })}
         <Circle cx={CENTER} cy={CENTER} r={HOLE_RADIUS} fill={colors.background} />
       </Svg>
