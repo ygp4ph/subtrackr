@@ -5,7 +5,6 @@ import * as Haptics from 'expo-haptics';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/ui/Button';
 import { radius, spacing, useTheme } from '@/constants/theme';
 import { paymentMethodLabel } from '@/constants/payment-methods';
 import {
@@ -170,14 +169,38 @@ export default function SubscriptionDetailScreen() {
           </View>
         ) : null}
 
-        <View style={styles.actions}>
-          <Button
-            title={subscription.paused ? 'Reprendre' : 'Mettre en pause'}
-            variant="secondary"
+        <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <Pressable
+            accessibilityRole="button"
             onPress={togglePause}
-          />
-          <Button title="Dupliquer" variant="secondary" onPress={duplicate} />
-          <Button title="Supprimer" variant="danger" onPress={confirmDelete} />
+            style={({ pressed }) => [
+              styles.actionRow,
+              { borderBottomColor: colors.separator },
+              pressed && styles.actionPressed,
+            ]}
+          >
+            <Text style={[styles.actionText, { color: colors.accent }]}>
+              {subscription.paused ? 'Reprendre' : 'Mettre en pause'}
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={duplicate}
+            style={({ pressed }) => [
+              styles.actionRow,
+              { borderBottomColor: colors.separator },
+              pressed && styles.actionPressed,
+            ]}
+          >
+            <Text style={[styles.actionText, { color: colors.accent }]}>Dupliquer</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={confirmDelete}
+            style={({ pressed }) => [styles.actionRow, pressed && styles.actionPressed]}
+          >
+            <Text style={[styles.actionText, { color: colors.danger }]}>Supprimer</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </View>
@@ -270,7 +293,16 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     marginBottom: spacing.sm,
   },
-  actions: {
-    gap: spacing.sm,
+  actionRow: {
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  actionText: {
+    fontSize: 17,
+    fontWeight: '500',
+  },
+  actionPressed: {
+    opacity: 0.5,
   },
 });
