@@ -1,9 +1,12 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useColorScheme, View } from 'react-native';
 
 export default function CalendarScreen() {
+  const colorScheme = useColorScheme();
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Calendrier</Text>
+      <Text style={[styles.title, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>
+        Calendrier
+      </Text>
     </View>
   );
 }
