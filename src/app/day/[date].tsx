@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { paymentMethodLabel } from '@/constants/payment-methods';
 import { spacing, useTheme } from '@/constants/theme';
@@ -36,7 +36,10 @@ export default function DaySheet() {
   );
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      contentContainerStyle={styles.content}
+    >
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
@@ -53,29 +56,24 @@ export default function DaySheet() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <FlatList
-        data={due}
-        keyExtractor={(item) => String(item.id)}
-        style={styles.list}
-        contentContainerStyle={styles.listContent}
-        ListHeaderComponent={
-          totals.size > 0 ? (
-            <View style={styles.totals}>
-              {[...totals.entries()].map(([currency, minor]) => (
-                <Text key={currency} style={[styles.total, { color: colors.secondaryText }]}>
-                  {formatAmount(minor, currency)}
-                </Text>
-              ))}
-            </View>
-          ) : undefined
-        }
-        ListEmptyComponent={
-          <Text style={[styles.empty, { color: colors.secondaryText }]}>
-            Aucun prélèvement ce jour-là.
-          </Text>
-        }
-        renderItem={({ item }) => (
+      {totals.size > 0 ? (
+        <View style={styles.totals}>
+          {[...totals.entries()].map(([currency, minor]) => (
+            <Text key={currency} style={[styles.total, { color: colors.secondaryText }]}>
+              {formatAmount(minor, currency)}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+
+      {due.length === 0 ? (
+        <Text style={[styles.empty, { color: colors.secondaryText }]}>
+          Aucun prélèvement ce jour-là.
+        </Text>
+      ) : (
+        due.map((item) => (
           <Pressable
+            key={item.id}
             accessibilityRole="button"
             onPress={() => router.push(`/subscription/${item.id}`)}
             style={({ pressed }) => [
@@ -102,9 +100,9 @@ export default function DaySheet() {
               {formatAmount(item.amountMinor, item.currency)}
             </Text>
           </Pressable>
-        )}
-      />
-    </View>
+        ))
+      )}
+    </ScrollView>
   );
 }
 
@@ -112,13 +110,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  content: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.xl,
+    gap: spacing.sm,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexShrink: 0,
-    zIndex: 1,
     paddingTop: spacing.md,
-    paddingHorizontal: spacing.md,
     paddingBottom: spacing.sm,
   },
   backButton: {
@@ -139,14 +139,6 @@ const styles = StyleSheet.create({
   },
   headerSpacer: {
     width: 32,
-  },
-  list: {
-    flex: 1,
-  },
-  listContent: {
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xl,
-    gap: spacing.sm,
   },
   totals: {
     flexDirection: 'row',
