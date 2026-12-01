@@ -144,6 +144,12 @@ export function formatDateOnly(dateOnly: DateOnly): string {
   }).format(dateOnlyToDate(dateOnly));
 }
 
+/** Formats a date-only value as "dd/mm" (for example "05/03"). */
+export function formatDateOnlyShort(dateOnly: DateOnly): string {
+  const { month, day } = parseDateOnly(dateOnly)!;
+  return `${pad2(day)}/${pad2(month)}`;
+}
+
 function formatWith(options: Intl.DateTimeFormatOptions, date: Date): string {
   return new Intl.DateTimeFormat('fr-FR', options).format(date);
 }

@@ -6,7 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, spacing, useTheme } from '@/constants/theme';
 import { SubscriptionIcon } from '@/features/subscriptions/components/SubscriptionIcon';
 import { useCategories, useSubscriptions } from '@/features/subscriptions/hooks/use-subscriptions';
+import { formatDateOnlyShort, todayLocal } from '@/lib/dates';
 import { formatAmount } from '@/lib/money';
+import { nextOccurrence } from '@/lib/recurrence';
 import type { Category, Subscription } from '@/types';
 
 function SubscriptionRow({
@@ -17,6 +19,14 @@ function SubscriptionRow({
   category?: Category;
 }) {
   const { colors } = useTheme();
+  const next = subscription.paused
+    ? null
+    : nextOccurrence(
+        subscription.frequency,
+        subscription.firstDueDate,
+        subscription.lastDueDate,
+        todayLocal(),
+      );
   return (
     <Pressable
       accessibilityRole="button"
@@ -35,9 +45,16 @@ function SubscriptionRow({
           {category?.name ?? 'Sans catégorie'}
         </Text>
       </View>
-      <Text style={[styles.amount, { color: colors.text }]}>
-        {formatAmount(subscription.amountMinor, subscription.currency)}
-      </Text>
+      <View style={styles.rowAmount}>
+        <Text style={[styles.amount, { color: colors.text }]}>
+          {formatAmount(subscription.amountMinor, subscription.currency)}
+        </Text>
+        {next ? (
+          <Text style={[styles.nextDue, { color: colors.secondaryText }]}>
+            {formatDateOnlyShort(next)}
+          </Text>
+        ) : null}
+      </View>
       <Text style={[styles.chevron, { color: colors.secondaryText }]}>›</Text>
     </Pressable>
   );
@@ -144,6 +161,14 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontSize: 16,
+    fontVariant: ['tabular-nums'],
+  },
+  rowAmount: {
+    alignItems: 'flex-end',
+    gap: 2,
+  },
+  nextDue: {
+    fontSize: 13,
     fontVariant: ['tabular-nums'],
   },
   chevron: {
