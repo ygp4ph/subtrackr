@@ -1,10 +1,11 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { spacing, useTheme } from '@/constants/theme';
 import { useExchangeRates } from '@/features/calendar/hooks';
+import { useCalendarMonth } from '@/features/calendar/month-context';
 import {
   monthGrid,
   monthTotals,
@@ -34,18 +35,18 @@ export default function CalendarScreen() {
 
   const today = todayLocal();
   const { year: todayYear, month: todayMonth } = parseDateOnly(today)!;
-  const [display, setDisplay] = useState({ year: todayYear, month: todayMonth });
+  const { year, month, setMonth } = useCalendarMonth();
 
-  const isCurrentMonth = display.year === todayYear && display.month === todayMonth;
+  const isCurrentMonth = year === todayYear && month === todayMonth;
 
-  const grid = useMemo(() => monthGrid(display.year, display.month), [display]);
+  const grid = useMemo(() => monthGrid(year, month), [year, month]);
   const occurrences = useMemo(
-    () => occurrencesByDay(subscriptions, display.year, display.month),
-    [subscriptions, display],
+    () => occurrencesByDay(subscriptions, year, month),
+    [subscriptions, year, month],
   );
   const totals = useMemo(
-    () => monthTotals(subscriptions, display.year, display.month, settings.defaultCurrency, rates),
-    [subscriptions, display, settings.defaultCurrency, rates],
+    () => monthTotals(subscriptions, year, month, settings.defaultCurrency, rates),
+    [subscriptions, year, month, settings.defaultCurrency, rates],
   );
   const next = useMemo(() => nextPayments(subscriptions, today), [subscriptions, today]);
 
@@ -55,17 +56,13 @@ export default function CalendarScreen() {
   );
 
   function prevMonth() {
-    setDisplay(({ year, month }) =>
-      month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 },
-    );
+    setMonth(month === 1 ? year - 1 : year, month === 1 ? 12 : month - 1);
   }
   function nextMonth() {
-    setDisplay(({ year, month }) =>
-      month === 12 ? { year: year + 1, month: 1 } : { year, month: month + 1 },
-    );
+    setMonth(month === 12 ? year + 1 : year, month === 12 ? 1 : month + 1);
   }
   function goToday() {
-    setDisplay({ year: todayYear, month: todayMonth });
+    setMonth(todayYear, todayMonth);
   }
 
   const panResponder = PanResponder.create({
@@ -84,8 +81,8 @@ export default function CalendarScreen() {
         showsVerticalScrollIndicator={false}
       >
         <TotalHero
-          year={display.year}
-          month={display.month}
+          year={year}
+          month={month}
           totals={totals}
           mainCurrency={settings.defaultCurrency}
         />
@@ -110,7 +107,7 @@ export default function CalendarScreen() {
           </Pressable>
 
           <Text style={[styles.monthTitle, { color: colors.text }]}>
-            {formatMonthLabel(display.year, display.month)}
+            {formatMonthLabel(year, month)}
           </Text>
 
           <Pressable
