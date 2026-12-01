@@ -141,13 +141,13 @@ describe('relativeDueDateLabel', () => {
   const today = '2026-03-01'; // a Sunday
 
   test('today', () => {
-    expect(relativeDueDateLabel(today, '2026-03-01')).toBe("Aujourd'hui, dimanche 1 mars");
+    expect(relativeDueDateLabel(today, '2026-03-01')).toBe("Aujourd'hui");
   });
   test('tomorrow', () => {
-    expect(relativeDueDateLabel(today, '2026-03-02')).toBe('Demain, lundi 2 mars');
+    expect(relativeDueDateLabel(today, '2026-03-02')).toBe('Demain');
   });
   test('day after tomorrow', () => {
-    expect(relativeDueDateLabel(today, '2026-03-03')).toBe('Après-demain, mardi 3 mars');
+    expect(relativeDueDateLabel(today, '2026-03-03')).toBe('Après-demain');
   });
   test('3 days out', () => {
     expect(relativeDueDateLabel(today, '2026-03-04')).toBe('Dans 3 jours, mercredi 4 mars');
@@ -163,29 +163,19 @@ describe('relativeDueDateLabel', () => {
     expect(relativeDueDateLabel(today, '2027-01-08')).toBe('Vendredi 8 janvier 2027');
   });
   test('month boundary', () => {
-    expect(relativeDueDateLabel('2026-01-31', '2026-02-01')).toBe(
-      'Demain, dimanche 1 février',
-    );
+    expect(relativeDueDateLabel('2026-01-31', '2026-02-01')).toBe('Demain');
   });
   test('year boundary', () => {
-    expect(relativeDueDateLabel('2026-12-31', '2027-01-01')).toBe(
-      'Demain, vendredi 1 janvier',
-    );
+    expect(relativeDueDateLabel('2026-12-31', '2027-01-01')).toBe('Demain');
   });
   test('leap day', () => {
-    expect(relativeDueDateLabel('2024-02-28', '2024-02-29')).toBe(
-      'Demain, jeudi 29 février',
-    );
+    expect(relativeDueDateLabel('2024-02-28', '2024-02-29')).toBe('Demain');
   });
   test('across the spring DST change', () => {
-    expect(relativeDueDateLabel('2026-03-28', '2026-03-30')).toBe(
-      'Après-demain, lundi 30 mars',
-    );
+    expect(relativeDueDateLabel('2026-03-28', '2026-03-30')).toBe('Après-demain');
   });
   test('across the fall DST change', () => {
-    expect(relativeDueDateLabel('2026-10-24', '2026-10-26')).toBe(
-      'Après-demain, lundi 26 octobre',
-    );
+    expect(relativeDueDateLabel('2026-10-24', '2026-10-26')).toBe('Après-demain');
   });
   test('past date falls back to the exact date', () => {
     expect(relativeDueDateLabel('2026-03-05', '2026-03-01')).toBe('Dimanche 1 mars');

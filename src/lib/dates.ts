@@ -191,13 +191,13 @@ function sameYear(a: DateOnly, b: DateOnly): boolean {
 }
 
 /**
- * Human French label for a due date relative to today, always including the
- * exact date so the information is never ambiguous. Pure: takes `today` and
- * `dueDate` explicitly (no hidden `new Date()`).
+ * Human French label for a due date relative to today. Near-term labels are
+ * unambiguous on their own, so no date is shown for them. Pure: takes `today`
+ * and `dueDate` explicitly (no hidden `new Date()`).
  *
- * - 0 days: "Aujourd'hui, mardi 2 décembre"
- * - 1 day:  "Demain, mardi 2 décembre"
- * - 2 days: "Après-demain, mardi 2 décembre"
+ * - 0 days: "Aujourd'hui"
+ * - 1 day:  "Demain"
+ * - 2 days: "Après-demain"
  * - 3-6 days: "Dans 4 jours, vendredi 2 décembre"
  * - 7+ days, same year: "Lundi 14 décembre"
  * - 7+ days, other year: "Vendredi 8 janvier 2027"
@@ -211,9 +211,9 @@ export function relativeDueDateLabel(today: DateOnly, dueDate: DateOnly): string
   const weekday = weekdayLower(date);
   const weekdayAndDayMonth = `${weekday} ${dayMonth(date)}`;
 
-  if (diff === 0) return `Aujourd'hui, ${weekdayAndDayMonth}`;
-  if (diff === 1) return `Demain, ${weekdayAndDayMonth}`;
-  if (diff === 2) return `Après-demain, ${weekdayAndDayMonth}`;
+  if (diff === 0) return "Aujourd'hui";
+  if (diff === 1) return 'Demain';
+  if (diff === 2) return 'Après-demain';
   if (diff >= 3 && diff <= 6) return `Dans ${diff} jours, ${weekdayAndDayMonth}`;
 
   if (sameYear(today, dueDate)) {
