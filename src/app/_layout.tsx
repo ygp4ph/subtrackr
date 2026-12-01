@@ -25,6 +25,10 @@ export default function RootLayout() {
               name="subscription/[id]/edit"
               options={{ presentation: 'modal', headerShown: false }}
             />
+            <Stack.Screen
+              name="day/[date]"
+              options={{ presentation: 'formSheet', headerShown: false }}
+            />
           </Stack>
         </SQLiteProvider>
       </Suspense>

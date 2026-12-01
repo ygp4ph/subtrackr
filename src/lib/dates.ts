@@ -150,6 +150,22 @@ export function formatDateOnlyShort(dateOnly: DateOnly): string {
   return `${pad2(day)}/${pad2(month)}`;
 }
 
+/** Day of the week, 0 = Monday ... 6 = Sunday. */
+export function weekdayIndex(dateOnly: DateOnly): number {
+  const { year, month, day } = parseDateOnly(dateOnly)!;
+  const ordinal = dateToOrdinal(year, month, day);
+  return (((ordinal + 3) % 7) + 7) % 7;
+}
+
+/** Formats a month as "Décembre 2026" in French (capitalized). */
+export function formatMonthLabel(year: number, month: number): string {
+  const label = new Intl.DateTimeFormat('fr-FR', {
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(year, month - 1, 1));
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 function formatWith(options: Intl.DateTimeFormatOptions, date: Date): string {
   return new Intl.DateTimeFormat('fr-FR', options).format(date);
 }
