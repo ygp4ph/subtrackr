@@ -1,12 +1,144 @@
-import { StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { SelectField } from '@/components/ui/SelectField';
+import { Segmented } from '@/components/ui/Segmented';
+import type { SegmentOption } from '@/components/ui/Segmented';
+import { CURRENCIES } from '@/constants/currencies';
+import { radius, spacing, useTheme, useThemePreference } from '@/constants/theme';
+import { useSettingsManager } from '@/features/settings/hooks';
+import type { ReminderDays, ThemePreference } from '@/types';
+
+const REMINDER_OPTIONS = [
+  { label: 'Aucun', value: '' },
+  { label: 'Le jour même', value: '0' },
+  { label: '1 jour avant', value: '1' },
+  { label: '3 jours avant', value: '3' },
+  { label: '7 jours avant', value: '7' },
+];
+
+const THEME_OPTIONS: SegmentOption<ThemePreference>[] = [
+  { value: 'system', label: 'Système' },
+  { value: 'light', label: 'Clair' },
+  { value: 'dark', label: 'Sombre' },
+];
+
+function SwitchRow({
+  label,
+  value,
+  onValueChange,
+}: {
+  label: string;
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.switchRow}>
+      <Text style={[styles.rowLabel, { color: colors.text }]}>{label}</Text>
+      <Switch value={value} onValueChange={onValueChange} />
+    </View>
+  );
+}
+
+function LinkRow({ label, onPress }: { label: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.linkRow, pressed && { opacity: 0.6 }]}
+    >
+      <Text style={[styles.rowLabel, { color: colors.text }]}>{label}</Text>
+      <Text style={[styles.chevron, { color: colors.secondaryText }]}>›</Text>
+    </Pressable>
+  );
+}
 
 export default function SettingsScreen() {
-  const colorScheme = useColorScheme();
+  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const { setPreference } = useThemePreference();
+  const { settings, loaded, update } = useSettingsManager();
+
+  if (!loaded) {
+    return (
+      <View style={[styles.loading, { backgroundColor: colors.background }]}>
+        <Text style={{ color: colors.secondaryText }}>Chargement…</Text>
+      </View>
+    );
+  }
+
+  function changeTheme(theme: ThemePreference) {
+    setPreference(theme);
+    update({ theme });
+  }
+
+  const currencyOptions = CURRENCIES.map((currency) => ({
+    label: currency.code,
+    value: currency.code,
+    subtitle: currency.name,
+  }));
+
   return (
-    <View style={styles.container}>
-      <Text style={[styles.title, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>
-        Réglages
-      </Text>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={[styles.title, { color: colors.text }]}>Réglages</Text>
+
+        <Text style={[styles.section, { color: colors.secondaryText }]}>Général</Text>
+        <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <SelectField
+            label="Devise par défaut"
+            value={settings.defaultCurrency}
+            options={currencyOptions}
+            onChange={(defaultCurrency) => update({ defaultCurrency })}
+            searchable
+          />
+        </View>
+
+        <Text style={[styles.section, { color: colors.secondaryText }]}>Apparence</Text>
+        <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <Segmented options={THEME_OPTIONS} value={settings.theme} onChange={changeTheme} />
+        </View>
+
+        <Text style={[styles.section, { color: colors.secondaryText }]}>Notifications</Text>
+        <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <SwitchRow
+            label="Notifications"
+            value={settings.notificationsEnabled}
+            onValueChange={(notificationsEnabled) => update({ notificationsEnabled })}
+          />
+          <SelectField
+            label="Rappel par défaut"
+            value={settings.defaultReminder == null ? '' : String(settings.defaultReminder)}
+            options={REMINDER_OPTIONS}
+            onChange={(value) =>
+              update({
+                defaultReminder: value === '' ? null : (Number(value) as ReminderDays),
+              })
+            }
+          />
+        </View>
+
+        <Text style={[styles.section, { color: colors.secondaryText }]}>Sécurité</Text>
+        <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <SwitchRow
+            label="Verrouiller avec Face ID"
+            value={settings.appLockEnabled}
+            onValueChange={(appLockEnabled) => update({ appLockEnabled })}
+          />
+        </View>
+
+        <Text style={[styles.section, { color: colors.secondaryText }]}>Données</Text>
+        <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <LinkRow label="Taux de change" onPress={() => router.push('/settings/exchange-rates')} />
+          <LinkRow label="Catégories" onPress={() => router.push('/settings/categories')} />
+        </View>
+      </ScrollView>
     </View>
   );
 }
@@ -14,11 +146,50 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  loading: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  content: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.xl * 2,
+    gap: spacing.sm,
+  },
   title: {
-    fontSize: 22,
+    fontSize: 34,
     fontWeight: '700',
+    marginBottom: spacing.sm,
+  },
+  section: {
+    fontSize: 13,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    marginTop: spacing.sm,
+    marginLeft: spacing.sm,
+  },
+  card: {
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: spacing.md,
+  },
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: spacing.md,
+  },
+  rowLabel: {
+    fontSize: 17,
+  },
+  chevron: {
+    fontSize: 20,
   },
 });

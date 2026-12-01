@@ -1,4 +1,7 @@
+import { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
+
+import type { ThemePreference } from '@/types';
 
 export interface ThemeColors {
   background: string;
@@ -48,8 +51,23 @@ export const radius = {
   full: 999,
 } as const;
 
-export function useTheme() {
+export interface ThemeContextValue {
+  preference: ThemePreference;
+  setPreference: (preference: ThemePreference) => void;
+}
+
+export const ThemeContext = createContext<ThemeContextValue>({
+  preference: 'system',
+  setPreference: () => {},
+});
+
+export function useThemePreference(): ThemeContextValue {
+  return useContext(ThemeContext);
+}
+
+export function useTheme(): { colors: ThemeColors; isDark: boolean } {
   const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
+  const { preference } = useContext(ThemeContext);
+  const isDark = preference === 'system' ? scheme === 'dark' : preference === 'dark';
   return { colors: isDark ? darkColors : lightColors, isDark };
 }
