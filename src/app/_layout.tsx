@@ -16,9 +16,12 @@ export default function RootLayout() {
           <StatusBar style="auto" />
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            {/* Future routes: day/[date] (formSheet), subscription/new & edit
-                (modal), subscription/[id], settings/categories and
-                settings/exchange-rates. */}
+            <Stack.Screen
+              name="subscription/new"
+              options={{ presentation: 'modal', title: 'Nouvel abonnement' }}
+            />
+            {/* Future routes: day/[date] (formSheet), subscription/[id] and
+                [id]/edit, settings/categories and settings/exchange-rates. */}
           </Stack>
         </SQLiteProvider>
       </Suspense>

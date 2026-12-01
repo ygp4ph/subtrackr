@@ -1,0 +1,28 @@
+// Icon persistence: icons are stored in the app document directory under
+// `icons/<subscription-id>.png`; the DB stores only the relative path.
+
+import { Directory, File, Paths } from 'expo-file-system';
+
+/** Copies a processed (resized) icon into the document directory. */
+export async function saveIconToDocuments(
+  sourceUri: string,
+  subscriptionId: number,
+): Promise<string> {
+  const iconsDir = new Directory(Paths.document, 'icons');
+  iconsDir.create({ intermediates: true, idempotent: true });
+
+  const destination = new File(iconsDir, `${subscriptionId}.png`);
+  await new File(sourceUri).copy(destination, { overwrite: true });
+  return `icons/${subscriptionId}.png`;
+}
+
+/** Deletes an icon file, ignoring a missing or already-deleted file. */
+export function deleteIcon(iconPath: string | null): void {
+  if (!iconPath) return;
+  try {
+    const file = new File(Paths.document, ...iconPath.split('/'));
+    if (file.exists) file.delete();
+  } catch {
+    // Ignore: a missing file is not an error.
+  }
+}
