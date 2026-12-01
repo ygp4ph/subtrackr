@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, spacing, useTheme } from '@/constants/theme';
 import { useCategories, useSubscriptions } from '@/features/subscriptions/hooks/use-subscriptions';
@@ -28,6 +29,7 @@ function SubscriptionRow({
 
 export default function SubscriptionsScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { subscriptions, refresh } = useSubscriptions();
   const { categories } = useCategories();
 
@@ -67,7 +69,11 @@ export default function SubscriptionsScreen() {
         onPress={() => router.push('/subscription/new')}
         style={({ pressed }) => [
           styles.fab,
-          { backgroundColor: colors.accent, opacity: pressed ? 0.8 : 1 },
+          {
+            backgroundColor: colors.accent,
+            opacity: pressed ? 0.8 : 1,
+            bottom: insets.bottom + 64,
+          },
         ]}
       >
         <Text style={styles.fabText}>+</Text>
@@ -114,8 +120,8 @@ const styles = StyleSheet.create({
   },
   fab: {
     position: 'absolute',
-    right: spacing.lg,
-    bottom: spacing.lg,
+    left: '50%',
+    marginLeft: -30,
     width: 60,
     height: 60,
     borderRadius: 30,
