@@ -12,6 +12,7 @@ import {
   duplicateSubscription,
   setSubscriptionPaused,
 } from '@/db/repositories/subscriptions';
+import { rebuildNotificationsFromDb } from '@/features/notifications/notifications';
 import { SubscriptionIcon } from '@/features/subscriptions/components/SubscriptionIcon';
 import { useCategories, useSubscription } from '@/features/subscriptions/hooks/use-subscriptions';
 import { deleteIcon } from '@/features/subscriptions/icons';
@@ -87,12 +88,14 @@ export default function SubscriptionDetailScreen() {
 
   async function togglePause() {
     await setSubscriptionPaused(db, subscription!.id, !subscription!.paused);
+    await rebuildNotificationsFromDb(db);
     await Haptics.selectionAsync();
     refresh();
   }
 
   async function duplicate() {
     const copy = await duplicateSubscription(db, subscription!.id);
+    await rebuildNotificationsFromDb(db);
     await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     router.replace(`/subscription/${copy.id}`);
   }
@@ -109,6 +112,7 @@ export default function SubscriptionDetailScreen() {
           onPress: async () => {
             deleteIcon(subscription!.iconPath);
             await deleteSubscription(db, subscription!.id);
+            await rebuildNotificationsFromDb(db);
             router.back();
           },
         },

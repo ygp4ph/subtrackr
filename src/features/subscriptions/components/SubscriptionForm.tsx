@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { PickerField } from '@/components/ui/PickerField';
 import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/TextField';
 import { CURRENCIES } from '@/constants/currencies';
@@ -137,9 +138,8 @@ function SubscriptionFormInner({
     color: category.color,
   }));
   const currencyOptions = CURRENCIES.map((currency) => ({
-    label: currency.code,
+    label: `${currency.code} · ${currency.name}`,
     value: currency.code,
-    subtitle: currency.name,
   }));
   const paymentOptions = PAYMENT_METHODS.map((method) => ({
     label: method.label,
@@ -178,12 +178,11 @@ function SubscriptionFormInner({
             />
           </View>
           <View style={styles.currencyColumn}>
-            <SelectField
+            <PickerField
               label="Devise"
               value={values.currency}
               options={currencyOptions}
               onChange={(currency) => update({ currency })}
-              searchable
             />
           </View>
         </View>
@@ -223,7 +222,7 @@ function SubscriptionFormInner({
           onChange={(paymentMethod) => update({ paymentMethod: paymentMethod as PaymentMethod })}
         />
 
-        <SelectField
+        <PickerField
           label="Rappel"
           value={values.reminder == null ? '' : String(values.reminder)}
           options={REMINDER_OPTIONS}

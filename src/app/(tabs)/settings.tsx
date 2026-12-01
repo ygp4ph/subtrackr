@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SelectField } from '@/components/ui/SelectField';
+import { PickerField } from '@/components/ui/PickerField';
 import { Segmented } from '@/components/ui/Segmented';
 import type { SegmentOption } from '@/components/ui/Segmented';
 import { CURRENCIES } from '@/constants/currencies';
 import { radius, spacing, useTheme, useThemePreference } from '@/constants/theme';
+import { rebuildNotificationsFromDb, requestNotificationPermission } from '@/features/notifications/notifications';
 import { useSettingsManager } from '@/features/settings/hooks';
 import type { ReminderDays, ThemePreference } from '@/types';
 
@@ -61,6 +63,7 @@ export default function SettingsScreen() {
   const { colors } = useTheme();
   const { setPreference } = useThemePreference();
   const { settings, loaded, update } = useSettingsManager();
+  const db = useSQLiteContext();
 
   if (!loaded) {
     return (
@@ -75,10 +78,18 @@ export default function SettingsScreen() {
     update({ theme });
   }
 
+  async function toggleNotifications(enabled: boolean) {
+    if (enabled) {
+      const granted = await requestNotificationPermission();
+      if (!granted) return;
+    }
+    update({ notificationsEnabled: enabled });
+    await rebuildNotificationsFromDb(db);
+  }
+
   const currencyOptions = CURRENCIES.map((currency) => ({
-    label: currency.code,
+    label: `${currency.code} · ${currency.name}`,
     value: currency.code,
-    subtitle: currency.name,
   }));
 
   return (
@@ -91,12 +102,11 @@ export default function SettingsScreen() {
 
         <Text style={[styles.section, { color: colors.secondaryText }]}>Général</Text>
         <View style={[styles.card, { backgroundColor: colors.card }]}>
-          <SelectField
+          <PickerField
             label="Devise par défaut"
             value={settings.defaultCurrency}
             options={currencyOptions}
             onChange={(defaultCurrency) => update({ defaultCurrency })}
-            searchable
           />
         </View>
 
@@ -110,9 +120,9 @@ export default function SettingsScreen() {
           <SwitchRow
             label="Notifications"
             value={settings.notificationsEnabled}
-            onValueChange={(notificationsEnabled) => update({ notificationsEnabled })}
+            onValueChange={toggleNotifications}
           />
-          <SelectField
+          <PickerField
             label="Rappel par défaut"
             value={settings.defaultReminder == null ? '' : String(settings.defaultReminder)}
             options={REMINDER_OPTIONS}
@@ -135,7 +145,6 @@ export default function SettingsScreen() {
 
         <Text style={[styles.section, { color: colors.secondaryText }]}>Données</Text>
         <View style={[styles.card, { backgroundColor: colors.card }]}>
-          <LinkRow label="Taux de change" onPress={() => router.push('/settings/exchange-rates')} />
           <LinkRow label="Catégories" onPress={() => router.push('/settings/categories')} />
         </View>
       </ScrollView>

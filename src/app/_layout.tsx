@@ -1,11 +1,22 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 
 import { useTheme } from '@/constants/theme';
 import { ThemePreferenceProvider } from '@/features/settings/theme-provider';
+import { AppLockGate } from '@/features/security/AppLockGate';
+import { configureNotifications, rebuildNotificationsFromDb } from '@/features/notifications/notifications';
 import { DATABASE_NAME, migrateDbIfNeeded } from '@/db/client';
+
+function NotificationSetup() {
+  const db = useSQLiteContext();
+  useEffect(() => {
+    configureNotifications();
+    void rebuildNotificationsFromDb(db);
+  }, [db]);
+  return null;
+}
 
 function ThemedApp() {
   const { isDark } = useTheme();
@@ -38,8 +49,11 @@ export default function RootLayout() {
   return (
     <Suspense fallback={null}>
       <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDbIfNeeded} useSuspense>
+        <NotificationSetup />
         <ThemePreferenceProvider>
-          <ThemedApp />
+          <AppLockGate>
+            <ThemedApp />
+          </AppLockGate>
         </ThemePreferenceProvider>
       </SQLiteProvider>
     </Suspense>

@@ -41,6 +41,18 @@
         {
           "photosPermission": "Subtrackr utilise vos photos pour définir l'icône d'un abonnement."
         }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Subtrackr utilise Face ID pour protéger vos données."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
       ]
     ],
     "experiments": {

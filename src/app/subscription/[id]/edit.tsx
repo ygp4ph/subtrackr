@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { spacing, useTheme } from '@/constants/theme';
 import { updateSubscription } from '@/db/repositories/subscriptions';
+import { rebuildNotificationsFromDb } from '@/features/notifications/notifications';
 import { SubscriptionForm } from '@/features/subscriptions/components/SubscriptionForm';
 import { useSubscription } from '@/features/subscriptions/hooks/use-subscriptions';
 import { iconSource, saveIconToDocuments } from '@/features/subscriptions/icons';
@@ -52,6 +53,7 @@ export default function EditSubscriptionScreen() {
         iconPath = await saveIconToDocuments(draft.iconUri, subscription.id);
       }
       await updateSubscription(db, subscription.id, { ...sub, iconPath });
+      await rebuildNotificationsFromDb(db);
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.back();
     } finally {
