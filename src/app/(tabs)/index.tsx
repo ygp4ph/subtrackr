@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -21,10 +21,16 @@ export default function CalendarScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
-  const { subscriptions } = useSubscriptions();
+  const { subscriptions, refresh } = useSubscriptions();
   const { categories } = useCategories();
   const { settings } = useSettings();
   const rates = useExchangeRates(settings.defaultCurrency);
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
   const today = todayLocal();
   const { year: todayYear, month: todayMonth } = parseDateOnly(today)!;

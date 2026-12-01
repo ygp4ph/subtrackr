@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import * as Haptics from 'expo-haptics';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -50,6 +51,12 @@ export default function SubscriptionDetailScreen() {
   const insets = useSafeAreaInsets();
   const { subscription, refresh } = useSubscription(Number.isFinite(subscriptionId) ? subscriptionId : null);
   const { categories } = useCategories();
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
   const category = subscription?.categoryId != null
     ? categories.find((c) => c.id === subscription.categoryId)
