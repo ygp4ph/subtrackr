@@ -39,12 +39,19 @@ describe('monthRange', () => {
 });
 
 describe('monthGrid', () => {
-  test('is a fixed 42-day Monday-first grid', () => {
+  test('stops at the Sunday after the last day of the month', () => {
     const grid = monthGrid(2026, 12);
-    expect(grid).toHaveLength(42);
+    expect(grid).toHaveLength(35);
     expect(grid[0]).toEqual({ date: '2026-11-30', day: 30, isCurrentMonth: false });
     expect(grid[1]).toEqual({ date: '2026-12-01', day: 1, isCurrentMonth: true });
-    expect(grid[41].date).toBe('2027-01-10');
+    expect(grid[34].date).toBe('2027-01-03');
+  });
+
+  test('expands to six weeks when the month straddles them', () => {
+    const grid = monthGrid(2026, 8);
+    expect(grid).toHaveLength(42);
+    expect(grid[0].date).toBe('2026-07-27');
+    expect(grid[41].date).toBe('2026-09-06');
   });
 });
 

@@ -32,13 +32,20 @@ export interface CalendarDay {
   isCurrentMonth: boolean;
 }
 
-/** A fixed 6-week (42-day) grid, Monday-first, for a stable layout. */
+/**
+ * A Monday-first grid covering exactly the weeks that intersect the month:
+ * from the Monday on/before the 1st to the Sunday on/after the last day.
+ */
 export function monthGrid(year: number, month: number): CalendarDay[] {
   const first = toDateOnly(year, month, 1);
+  const last = toDateOnly(year, month, daysInMonth(year, month));
   const start = addDays(first, -weekdayIndex(first));
+  const end = addDays(last, 6 - weekdayIndex(last));
+
   const days: CalendarDay[] = [];
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; ; i++) {
     const date = addDays(start, i);
+    if (compareDateOnly(date, end) > 0) break;
     const parts = parseDateOnly(date)!;
     days.push({
       date,

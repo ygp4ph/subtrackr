@@ -1,7 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { paymentMethodLabel } from '@/constants/payment-methods';
 import { spacing, useTheme } from '@/constants/theme';
@@ -15,7 +14,6 @@ import type { Category } from '@/types';
 export default function DaySheet() {
   const { date } = useLocalSearchParams<{ date: string }>();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const { subscriptions } = useSubscriptions();
   const { categories } = useCategories();
 
@@ -39,24 +37,36 @@ export default function DaySheet() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
+      <View style={styles.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Fermer"
+          hitSlop={12}
+          onPress={() => router.back()}
+        >
+          <Text style={[styles.back, { color: colors.accent }]}>‹</Text>
+        </Pressable>
         <Text style={[styles.title, { color: colors.text }]}>
           {parts ? formatDateOnly(date) : 'Jour'}
         </Text>
+        <View style={styles.headerSpacer} />
       </View>
 
-      <View style={styles.totals}>
-        {[...totals.entries()].map(([currency, minor]) => (
-          <Text key={currency} style={[styles.total, { color: colors.secondaryText }]}>
-            {formatAmount(minor, currency)}
-          </Text>
-        ))}
-      </View>
+      {totals.size > 0 ? (
+        <View style={styles.totals}>
+          {[...totals.entries()].map(([currency, minor]) => (
+            <Text key={currency} style={[styles.total, { color: colors.secondaryText }]}>
+              {formatAmount(minor, currency)}
+            </Text>
+          ))}
+        </View>
+      ) : null}
 
       <FlatList
         data={due}
         keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={styles.list}
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           <Text style={[styles.empty, { color: colors.secondaryText }]}>
             Aucun prélèvement ce jour-là.
@@ -101,25 +111,42 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingTop: spacing.md,
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm,
+    paddingBottom: spacing.xs,
+  },
+  back: {
+    fontSize: 28,
+    lineHeight: 30,
+    fontWeight: '400',
   },
   title: {
-    fontSize: 22,
-    fontWeight: '700',
+    flex: 1,
     textAlign: 'center',
+    fontSize: 20,
+    fontWeight: '700',
+  },
+  headerSpacer: {
+    width: 28,
   },
   totals: {
     flexDirection: 'row',
     justifyContent: 'center',
+    flexWrap: 'wrap',
     gap: spacing.md,
-    paddingBottom: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.xs,
   },
   total: {
     fontSize: 15,
     fontVariant: ['tabular-nums'],
   },
   list: {
+    flex: 1,
+  },
+  listContent: {
     padding: spacing.md,
     gap: spacing.sm,
   },
