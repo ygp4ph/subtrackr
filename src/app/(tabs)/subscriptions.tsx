@@ -4,26 +4,42 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, spacing, useTheme } from '@/constants/theme';
+import { SubscriptionIcon } from '@/features/subscriptions/components/SubscriptionIcon';
 import { useCategories, useSubscriptions } from '@/features/subscriptions/hooks/use-subscriptions';
 import { formatAmount } from '@/lib/money';
-import type { Subscription } from '@/types';
+import type { Category, Subscription } from '@/types';
 
 function SubscriptionRow({
   subscription,
-  color,
+  category,
 }: {
   subscription: Subscription;
-  color?: string;
+  category?: Category;
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.row, { backgroundColor: colors.card }]}>
-      <View style={[styles.dot, { backgroundColor: color ?? colors.separator }]} />
-      <Text style={[styles.name, { color: colors.text }]}>{subscription.name}</Text>
-      <Text style={[styles.amount, { color: colors.secondaryText }]}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push(`/subscription/${subscription.id}`)}
+      style={({ pressed }) => [
+        styles.row,
+        { backgroundColor: colors.card, opacity: pressed ? 0.7 : 1 },
+      ]}
+    >
+      <SubscriptionIcon subscription={subscription} category={category} size={44} />
+      <View style={styles.rowText}>
+        <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
+          {subscription.name}
+        </Text>
+        <Text style={[styles.category, { color: colors.secondaryText }]} numberOfLines={1}>
+          {category?.name ?? 'Sans catégorie'}
+        </Text>
+      </View>
+      <Text style={[styles.amount, { color: colors.text }]}>
         {formatAmount(subscription.amountMinor, subscription.currency)}
       </Text>
-    </View>
+      <Text style={[styles.chevron, { color: colors.secondaryText }]}>›</Text>
+    </Pressable>
   );
 }
 
@@ -39,7 +55,7 @@ export default function SubscriptionsScreen() {
     }, [refresh]),
   );
 
-  const colorById = new Map(categories.map((category) => [category.id, category.color]));
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -48,8 +64,12 @@ export default function SubscriptionsScreen() {
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={[
           styles.listContent,
+          { paddingTop: insets.top + spacing.lg },
           subscriptions.length === 0 && styles.listEmpty,
         ]}
+        ListHeaderComponent={
+          <Text style={[styles.screenTitle, { color: colors.text }]}>Abonnements</Text>
+        }
         ListEmptyComponent={
           <Text style={[styles.empty, { color: colors.secondaryText }]}>
             Aucun abonnement. Touchez « + » pour en ajouter un.
@@ -58,7 +78,7 @@ export default function SubscriptionsScreen() {
         renderItem={({ item }) => (
           <SubscriptionRow
             subscription={item}
-            color={item.categoryId != null ? colorById.get(item.categoryId) : undefined}
+            category={item.categoryId != null ? categoryById.get(item.categoryId) : undefined}
           />
         )}
       />
@@ -86,8 +106,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  screenTitle: {
+    fontSize: 34,
+    fontWeight: '700',
+    marginBottom: spacing.sm,
+  },
   listContent: {
-    padding: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.xl * 3,
     gap: spacing.sm,
   },
   listEmpty: {
@@ -105,18 +131,23 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderRadius: radius.md,
   },
-  dot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+  rowText: {
+    flex: 1,
+    gap: 2,
   },
   name: {
-    flex: 1,
     fontSize: 17,
+    fontWeight: '500',
+  },
+  category: {
+    fontSize: 13,
   },
   amount: {
     fontSize: 16,
     fontVariant: ['tabular-nums'],
+  },
+  chevron: {
+    fontSize: 20,
   },
   fab: {
     position: 'absolute',

@@ -3,6 +3,12 @@
 
 import { Directory, File, Paths } from 'expo-file-system';
 
+/** Resolves a stored relative icon path to a full file URI (or null). */
+export function iconSource(iconPath: string | null): string | null {
+  if (!iconPath) return null;
+  return new File(Paths.document, ...iconPath.split('/')).uri;
+}
+
 /** Copies a processed (resized) icon into the document directory. */
 export async function saveIconToDocuments(
   sourceUri: string,

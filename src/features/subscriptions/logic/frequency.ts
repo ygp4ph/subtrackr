@@ -1,16 +1,8 @@
 // Plain-language summary of a frequency rule (French), for the picker summary
 // and the subscription detail screen.
 
-import { dateOnlyToDate } from '@/lib/dates';
+import { formatDateOnly } from '@/lib/dates';
 import type { DateOnly, Frequency } from '@/types';
-
-function formatDate(dateOnly: DateOnly): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(dateOnlyToDate(dateOnly));
-}
 
 function ruleLabel(frequency: Frequency): string {
   const { kind, every } = frequency;
@@ -33,5 +25,5 @@ function ruleLabel(frequency: Frequency): string {
 
 /** Example: "Tous les 2 mois, à partir du 5 mars 2027". */
 export function describeFrequency(frequency: Frequency, startDate: DateOnly): string {
-  return `${ruleLabel(frequency)}, à partir du ${formatDate(startDate)}`;
+  return `${ruleLabel(frequency)}, à partir du ${formatDateOnly(startDate)}`;
 }

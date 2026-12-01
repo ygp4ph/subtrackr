@@ -135,6 +135,15 @@ export function dateOnlyToDate(dateOnly: DateOnly): Date {
   return new Date(year, month - 1, day);
 }
 
+/** Formats a date-only value as "5 mars 2027" in French. */
+export function formatDateOnly(dateOnly: DateOnly): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(dateOnlyToDate(dateOnly));
+}
+
 function formatWith(options: Intl.DateTimeFormatOptions, date: Date): string {
   return new Intl.DateTimeFormat('fr-FR', options).format(date);
 }

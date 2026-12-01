@@ -2,7 +2,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { dateOnlyToDate, isValidDateOnly, toDateOnly } from '@/lib/dates';
+import { dateOnlyToDate, formatDateOnly, isValidDateOnly, toDateOnly } from '@/lib/dates';
 import type { DateOnly } from '@/types';
 import { radius, spacing, useTheme } from '@/constants/theme';
 
@@ -11,14 +11,6 @@ interface DateFieldProps {
   value: DateOnly | null;
   onChange: (value: DateOnly) => void;
   onClear?: () => void;
-}
-
-function formatDate(dateOnly: DateOnly): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(dateOnlyToDate(dateOnly));
 }
 
 export function DateField({ label, value, onChange, onClear }: DateFieldProps) {
@@ -40,7 +32,7 @@ export function DateField({ label, value, onChange, onClear }: DateFieldProps) {
         style={[styles.field, { backgroundColor: colors.card, borderColor: colors.separator }]}
       >
         <Text style={[styles.value, { color: value ? colors.text : colors.secondaryText }]}>
-          {value ? formatDate(value) : 'Aucune'}
+          {value ? formatDateOnly(value) : 'Aucune'}
         </Text>
         <Text style={[styles.chevron, { color: colors.secondaryText }]}>
           {open ? '⌄' : '›'}
