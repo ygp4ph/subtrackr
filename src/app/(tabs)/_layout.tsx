@@ -7,8 +7,8 @@ export default function TabsLayout() {
     <CalendarMonthProvider>
       <NativeTabs>
         <NativeTabs.Trigger name="index">
-          <NativeTabs.Trigger.Label>Calendrier</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
+          <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
         </NativeTabs.Trigger>
 
         <NativeTabs.Trigger name="subscriptions">

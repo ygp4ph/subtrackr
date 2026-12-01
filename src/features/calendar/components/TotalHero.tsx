@@ -85,9 +85,7 @@ const styles = StyleSheet.create({
   },
   monthLabel: {
     fontSize: 14,
-    textTransform: 'uppercase',
     fontWeight: '600',
-    letterSpacing: 0.5,
   },
   total: {
     fontSize: 40,
