@@ -136,7 +136,7 @@ export default function ExchangeRatesScreen() {
               searchable
             />
             <View style={styles.rateField}>
-              <Text style={[styles.rateLabel, { color: colors.secondaryText }]}>TAUX</Text>
+              <Text style={[styles.rateLabel, { color: colors.secondaryText }]}>Taux</Text>
               <TextInput
                 value={rateText}
                 onChangeText={setRateText}

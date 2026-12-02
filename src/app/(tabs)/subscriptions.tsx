@@ -398,20 +398,19 @@ const styles = StyleSheet.create({
   section: {
     fontSize: 13,
     fontWeight: '600',
-    textTransform: 'uppercase',
     marginTop: spacing.sm,
     marginLeft: spacing.sm,
   },
   card: {
     borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.md,
   },
   sortRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   sortLabel: {

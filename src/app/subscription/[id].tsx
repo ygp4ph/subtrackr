@@ -288,7 +288,6 @@ const styles = StyleSheet.create({
   },
   notesLabel: {
     fontSize: 13,
-    textTransform: 'uppercase',
     fontWeight: '600',
     marginTop: spacing.sm,
   },

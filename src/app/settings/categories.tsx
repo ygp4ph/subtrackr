@@ -97,7 +97,7 @@ export default function CategoriesScreen() {
           </View>
 
           <View style={styles.sheetBody}>
-            <Text style={[styles.fieldLabel, { color: colors.secondaryText }]}>NOM</Text>
+            <Text style={[styles.fieldLabel, { color: colors.secondaryText }]}>Nom</Text>
             <TextInput
               value={name}
               onChangeText={setName}
@@ -106,7 +106,7 @@ export default function CategoriesScreen() {
               style={[styles.input, { backgroundColor: colors.card, color: colors.text }]}
             />
 
-            <Text style={[styles.fieldLabel, { color: colors.secondaryText }]}>COULEUR</Text>
+            <Text style={[styles.fieldLabel, { color: colors.secondaryText }]}>Couleur</Text>
             <View style={styles.colorRow}>
               {colorsPool.map((c) => (
                 <Pressable

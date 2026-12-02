@@ -152,7 +152,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    textTransform: 'uppercase',
     fontWeight: '600',
   },
   field: {

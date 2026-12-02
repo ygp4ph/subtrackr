@@ -207,26 +207,25 @@ const styles = StyleSheet.create({
   section: {
     fontSize: 13,
     fontWeight: '600',
-    textTransform: 'uppercase',
     marginTop: spacing.sm,
     marginLeft: spacing.sm,
   },
   card: {
     borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.md,
   },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
   },
   linkRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
   },
   rowLabel: {
     fontSize: 17,

@@ -75,7 +75,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 12,
     fontWeight: '600',
-    textTransform: 'uppercase',
   },
   row: {
     flexDirection: 'row',
