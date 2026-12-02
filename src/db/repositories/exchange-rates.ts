@@ -64,3 +64,7 @@ export async function deleteExchangeRate(
     toCurrency,
   );
 }
+
+export async function deleteAllExchangeRates(db: SQLiteDatabase): Promise<void> {
+  await db.runAsync('DELETE FROM exchange_rates');
+}

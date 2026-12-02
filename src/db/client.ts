@@ -32,7 +32,7 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
   await seedDefaultCategories(db);
 }
 
-async function seedDefaultCategories(db: SQLiteDatabase): Promise<void> {
+export async function seedDefaultCategories(db: SQLiteDatabase): Promise<void> {
   const count = await db.getFirstAsync<{ count: number }>(
     'SELECT COUNT(*) AS count FROM categories',
   );

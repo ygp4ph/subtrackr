@@ -76,3 +76,28 @@ export async function updateCategory(
 export async function deleteCategory(db: SQLiteDatabase, id: number): Promise<void> {
   await db.runAsync('DELETE FROM categories WHERE id = ?', id);
 }
+
+export async function deleteAllCategories(db: SQLiteDatabase): Promise<void> {
+  await db.runAsync('DELETE FROM categories');
+}
+
+export async function insertCategory(
+  db: SQLiteDatabase,
+  input: {
+    name: string;
+    color: string;
+    symbol: string | null;
+    isCustom: boolean;
+    sortOrder: number;
+  },
+): Promise<Category> {
+  const result = await db.runAsync(
+    'INSERT INTO categories (name, color, symbol, is_custom, sort_order) VALUES (?, ?, ?, ?, ?)',
+    input.name,
+    input.color,
+    input.symbol,
+    input.isCustom ? 1 : 0,
+    input.sortOrder,
+  );
+  return (await getCategory(db, result.lastInsertRowId))!;
+}

@@ -32,3 +32,13 @@ export function deleteIcon(iconPath: string | null): void {
     // Ignore: a missing file is not an error.
   }
 }
+
+/** Deletes the whole icons directory (used on erase/replace). */
+export function deleteAllIcons(): void {
+  try {
+    const dir = new Directory(Paths.document, 'icons');
+    if (dir.exists) dir.delete();
+  } catch {
+    // Ignore.
+  }
+}

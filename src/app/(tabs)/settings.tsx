@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PickerField } from '@/components/ui/PickerField';
@@ -8,6 +8,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import type { SegmentOption } from '@/components/ui/Segmented';
 import { CURRENCIES } from '@/constants/currencies';
 import { radius, spacing, useTheme, useThemePreference } from '@/constants/theme';
+import { eraseAllData, exportBackup, importBackup } from '@/features/backup/backup';
 import { rebuildNotificationsFromDb, requestNotificationPermission } from '@/features/notifications/notifications';
 import { useSettingsManager } from '@/features/settings/hooks';
 import type { ReminderDays, ThemePreference } from '@/types';
@@ -44,7 +45,15 @@ function SwitchRow({
   );
 }
 
-function LinkRow({ label, onPress }: { label: string; onPress: () => void }) {
+function LinkRow({
+  label,
+  onPress,
+  danger = false,
+}: {
+  label: string;
+  onPress: () => void;
+  danger?: boolean;
+}) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -52,7 +61,7 @@ function LinkRow({ label, onPress }: { label: string; onPress: () => void }) {
       onPress={onPress}
       style={({ pressed }) => [styles.linkRow, pressed && { opacity: 0.6 }]}
     >
-      <Text style={[styles.rowLabel, { color: colors.text }]}>{label}</Text>
+      <Text style={[styles.rowLabel, { color: danger ? colors.danger : colors.text }]}>{label}</Text>
       <Text style={[styles.chevron, { color: colors.secondaryText }]}>›</Text>
     </Pressable>
   );
@@ -85,6 +94,21 @@ export default function SettingsScreen() {
     }
     update({ notificationsEnabled: enabled });
     await rebuildNotificationsFromDb(db);
+  }
+
+  function confirmErase() {
+    Alert.alert(
+      'Tout effacer ?',
+      'Cette action supprimera définitivement tous vos abonnements, catégories, réglages et taux de change. Elle est irréversible.',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Tout effacer',
+          style: 'destructive',
+          onPress: () => void eraseAllData(db),
+        },
+      ],
+    );
   }
 
   const currencyOptions = CURRENCIES.map((currency) => ({
@@ -146,6 +170,13 @@ export default function SettingsScreen() {
         <Text style={[styles.section, { color: colors.secondaryText }]}>Données</Text>
         <View style={[styles.card, { backgroundColor: colors.card }]}>
           <LinkRow label="Catégories" onPress={() => router.push('/settings/categories')} />
+        </View>
+
+        <Text style={[styles.section, { color: colors.secondaryText }]}>Sauvegarde</Text>
+        <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <LinkRow label="Exporter les données" onPress={() => void exportBackup(db)} />
+          <LinkRow label="Importer" onPress={() => void importBackup(db)} />
+          <LinkRow label="Effacer toutes les données" danger onPress={confirmErase} />
         </View>
       </ScrollView>
     </View>

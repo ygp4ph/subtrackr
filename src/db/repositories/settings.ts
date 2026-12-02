@@ -54,6 +54,10 @@ export async function setSetting(
   );
 }
 
+export async function clearSettings(db: SQLiteDatabase): Promise<void> {
+  await db.runAsync('DELETE FROM settings');
+}
+
 export async function saveSettings(db: SQLiteDatabase, settings: AppSettings): Promise<void> {
   await db.withTransactionAsync(async () => {
     await setSetting(db, 'default_currency', settings.defaultCurrency);

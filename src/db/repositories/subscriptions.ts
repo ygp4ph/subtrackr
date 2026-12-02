@@ -151,6 +151,10 @@ export async function deleteSubscription(db: SQLiteDatabase, id: number): Promis
   await db.runAsync('DELETE FROM subscriptions WHERE id = ?', id);
 }
 
+export async function deleteAllSubscriptions(db: SQLiteDatabase): Promise<void> {
+  await db.runAsync('DELETE FROM subscriptions');
+}
+
 /** Duplicates a subscription, keeping all fields except the name and id. */
 export async function duplicateSubscription(
   db: SQLiteDatabase,
