@@ -7,6 +7,10 @@ name: Build iOS app
 on:
   workflow_dispatch:
 
+# The workflow needs write access to create the GitHub release and attach the .ipa.
+permissions:
+  contents: write
+
 env:
   APP_NAME: Subtrackr
 
