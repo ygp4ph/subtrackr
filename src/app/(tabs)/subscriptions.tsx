@@ -158,7 +158,7 @@ export default function SubscriptionsScreen() {
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={[
           styles.listContent,
-          { paddingTop: insets.top + spacing.lg },
+          { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.xl * 2 },
         ]}
         ListHeaderComponent={
           <View style={styles.header}>
@@ -284,7 +284,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xl * 3,
     gap: spacing.sm,
   },
   header: {
@@ -406,7 +405,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.sm,
   },
   sortRow: {
     flexDirection: 'row',

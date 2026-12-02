@@ -77,7 +77,10 @@ export default function CalendarScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.md }]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl * 2 },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <TotalHero
@@ -148,7 +151,6 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xl * 2,
     gap: spacing.md,
   },
   monthHeader: {
