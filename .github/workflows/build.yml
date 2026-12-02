@@ -1,0 +1,62 @@
+name: Build iOS app
+
+# Manually triggered by the owner: builds an unsigned .ipa and attaches it to a
+# GitHub release for SideStore (which re-signs it with a free Apple ID).
+# Requires the Xcode 26 / iOS 26 runner so the Liquid Glass tab bar keeps its
+# native look.
+on:
+  workflow_dispatch:
+
+env:
+  APP_NAME: Subtrackr
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prebuild iOS project
+        run: npx expo prebuild --platform ios
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild \
+            -workspace "ios/$APP_NAME.xcworkspace" \
+            -scheme "$APP_NAME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/$APP_NAME.app"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qr "$APP_NAME.ipa" Payload/
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: subtrackr-ios-ipa
+          path: ${{ env.APP_NAME }}.ipa
+
+      - name: Attach IPA to a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Subtrackr build v${{ github.run_number }}
+          files: ${{ env.APP_NAME }}.ipa
