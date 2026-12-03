@@ -1,6 +1,6 @@
 {
   "fill": {
-    "automatic-gradient": "extended-srgb:0.00000,0.00000,0.00000,1.00000"
+    "solid": "extended-srgb:0.16078,0.16078,0.16078,1.00000"
   },
   "groups": [
     {
@@ -10,7 +10,7 @@
           "name": "subtrackr-rat",
           "position": {
             "scale": 1,
-            "translation-in-points": [187, 187]
+            "translation-in-points": [0, 0]
           }
         },
         {
@@ -24,7 +24,7 @@
       },
       "translucency": {
         "enabled": true,
-        "value": 0.2
+        "value": 0.5
       }
     }
   ],
